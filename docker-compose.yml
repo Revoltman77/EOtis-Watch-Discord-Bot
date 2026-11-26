@@ -1,0 +1,19 @@
+services:
+  eotis-watch:
+    build: .
+    container_name: eotis-watch-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - TZ=${TZ:-Europe/Paris}
+      - DB_PATH=/app/data/history.sqlite
+      - LOG_DIR=/app/logs
+    volumes:
+      - ${DATA_HOST_PATH:-./data}:/app/data
+      - ${LOG_HOST_PATH:-./logs}:/app/logs
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"

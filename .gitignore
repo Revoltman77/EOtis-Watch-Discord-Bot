@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+devices.json
+data/
+logs/
+*.log
+*.sqlite
+*.sqlite-*
+*.bak
+assets/cache/
+.DS_Store
+Thumbs.db

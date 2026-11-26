@@ -1,0 +1,45 @@
+[
+  {
+    "ref": "A1234",
+    "label": "Ascenseur Bâtiment A",
+    "type": "auto",
+    "notifyDiscord": true,
+    "notifySms": true,
+    "smsTargets": [
+      "moi",
+      "famille"
+    ],
+    "notifyNtfy": false,
+    "notifyWebhook": false,
+    "activeDays": "all",
+    "notifyMode": "all"
+  },
+  {
+    "ref": "B5678",
+    "label": "Portail Parking",
+    "type": "portal",
+    "notifyDiscord": false,
+    "notifySms": true,
+    "smsTargets": [
+      "moi"
+    ],
+    "notifyNtfy": false,
+    "notifyWebhook": true,
+    "webhookUrl": "https://mon-domaine.example.com/webhooks/portail",
+    "activeDays": "all",
+    "notifyMode": "status_only"
+  },
+  {
+    "ref": "C9012",
+    "label": "Escalator Bureau",
+    "type": "escalator",
+    "notifyDiscord": true,
+    "notifySms": false,
+    "notifyNtfy": true,
+    "ntfyTopic": "mon-topic-prive-optionnel",
+    "notifyWebhook": false,
+    "activeDays": "weekdays",
+    "notifyMode": "all",
+    "checkIntervalMinutes": 15
+  }
+]
