@@ -339,10 +339,10 @@ export function createDatabase(dbPath = config.dbPath) {
         device.detectedType ?? device.detected_type ?? existing.detected_type,
         device.building ?? existing.building,
         device.unitPosition ?? device.unit_position ?? existing.unit_position,
-        device.notifyDiscord !== undefined ? (device.notifyDiscord ? 1 : 0) : existing.notify_discord,
-        device.notifyNtfy !== undefined ? (device.notifyNtfy ? 1 : 0) : existing.notify_ntfy,
-        device.notifySms !== undefined ? (device.notifySms ? 1 : 0) : existing.notify_sms,
-        device.notifyWebhook !== undefined ? (device.notifyWebhook ? 1 : 0) : existing.notify_webhook,
+        device.notifyDiscord !== undefined ? (device.notifyDiscord ? 1 : 0) : (existing.notify_discord ? 1 : 0),
+        device.notifyNtfy !== undefined ? (device.notifyNtfy ? 1 : 0) : (existing.notify_ntfy ? 1 : 0),
+        device.notifySms !== undefined ? (device.notifySms ? 1 : 0) : (existing.notify_sms ? 1 : 0),
+        device.notifyWebhook !== undefined ? (device.notifyWebhook ? 1 : 0) : (existing.notify_webhook ? 1 : 0),
         device.ntfyTopic !== undefined ? device.ntfyTopic : existing.ntfy_topic,
         device.webhookUrl !== undefined ? device.webhookUrl : existing.webhook_url,
         device.webhookSecret !== undefined ? device.webhookSecret : existing.webhook_secret,
@@ -351,7 +351,7 @@ export function createDatabase(dbPath = config.dbPath) {
         device.activeDays ?? device.active_days ?? existing.active_days ?? 'all',
         device.notifyMode ?? device.notify_mode ?? existing.notify_mode ?? 'all',
         device.checkIntervalMinutes !== undefined ? device.checkIntervalMinutes : existing.check_interval_minutes,
-        device.paused !== undefined ? (device.paused ? 1 : 0) : existing.paused,
+        device.paused !== undefined ? (device.paused ? 1 : 0) : (existing.paused ? 1 : 0),
         now,
         existing.ref
       );
@@ -399,10 +399,17 @@ export function createDatabase(dbPath = config.dbPath) {
 
   function syncSeedDevices(seedList = []) {
     if (!Array.isArray(seedList) || seedList.length === 0) return 0;
+    const alreadySeeded = getMeta('initial_seed_applied') === '1';
     let synced = 0;
+
     for (const item of seedList) {
       if (!item || !item.ref) continue;
       const existing = getDevice(item.ref);
+
+      // Après le premier import initial, on n'écrase JAMAIS un appareil déjà présent
+      // en base (pour préserver toutes les modifications faites via /appareil modifier).
+      if (existing && alreadySeeded) continue;
+
       const webhookUrl = item.webhookUrl ?? existing?.webhook_url ?? null;
       upsertDevice({
         ref: item.ref,
@@ -424,6 +431,10 @@ export function createDatabase(dbPath = config.dbPath) {
         paused: item.paused ?? existing?.paused ?? false,
       });
       synced++;
+    }
+
+    if (!alreadySeeded) {
+      setMeta('initial_seed_applied', '1');
     }
     return synced;
   }

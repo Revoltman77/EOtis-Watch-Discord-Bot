@@ -88,13 +88,27 @@ test('Migration automatique v1 -> v2 : sauvegarde .bak, 0 perte d’historique, 
 
     // syncSeedDevices enrichit les labels & canaux sans rien perdre
     store.syncSeedDevices([
-      { ref: 'A1234', label: 'Ascenseur Hall A', notifySms: true },
+      { ref: 'A1234', label: 'Ascenseur Hall A', notifySms: true, notifyNtfy: true },
       { ref: 'C9012', label: 'Escalator Sud', type: 'escalator', notifyNtfy: true },
     ]);
     assert.equal(store.listDevices().length, 3);
     assert.equal(store.getDevice('A1234').label, 'Ascenseur Hall A');
     assert.equal(store.getDevice('A1234').notifySms, true);
+    assert.equal(store.getDevice('A1234').notifyNtfy, true);
     assert.equal(store.getHistory('A1234').length, 3);
+
+    // Modification partielle (comme /appareil modifier appareil:A1234 ntfy:false)
+    const patched = store.upsertDevice({ ref: 'A1234', notifyNtfy: false });
+    assert.equal(patched.notifyNtfy, false);
+    assert.equal(patched.notifySms, true);
+    assert.equal(patched.paused, false);
+
+    // Un second syncSeedDevices (redémarrage container) NE doit PAS écraser les modifs Discord !
+    const resynced = store.syncSeedDevices([
+      { ref: 'A1234', label: 'Ascenseur Hall A', notifySms: true, notifyNtfy: true },
+    ]);
+    assert.equal(resynced, 0);
+    assert.equal(store.getDevice('A1234').notifyNtfy, false);
 
     store.close();
   } finally {
