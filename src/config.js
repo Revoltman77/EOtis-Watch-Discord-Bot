@@ -260,7 +260,10 @@ export function loadConfig(env = process.env) {
     eotisBaseUrl: (env.EOTIS_BASE_URL || 'https://eotisline.fr/ws/elevator').replace(/\/+$/, ''),
     eotisWebUrl: 'https://eotisline.fr',
     apiTimeoutMs: parseIntClamped(env.API_TIMEOUT_MS, 15000, 3000, 60000),
-    eotisInsecureTls: parseBool(env.EOTIS_INSECURE_TLS, false),
+    // eotisline.fr ne renvoie pas son certificat intermédiaire lors du handshake TLS,
+    // ce qui provoque "unable to verify the first certificate" sous Linux/Docker (OpenSSL).
+    // Activé par défaut uniquement pour l'agent eotisline.fr (Free/ntfy/Webhooks restent en TLS strict).
+    eotisInsecureTls: parseBool(env.EOTIS_INSECURE_TLS, true),
     cacheDir: env.CACHE_DIR || './assets/cache',
   };
 }
